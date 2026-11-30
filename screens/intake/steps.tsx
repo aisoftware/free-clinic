@@ -1,5 +1,5 @@
 import * as Clipboard from 'expo-clipboard';
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Button } from '../../components/Button';
@@ -24,11 +24,11 @@ interface StepProps {
 // ---- Step 1: demographics --------------------------------------------------------------------
 
 export function DemographicsStep({ form, update, errors, t }: StepProps) {
-  const familyRef = useRef<TextInput>(null);
-  const monthRef = useRef<TextInput>(null);
-  const dayRef = useRef<TextInput>(null);
-  const yearRef = useRef<TextInput>(null);
-  const phoneRef = useRef<TextInput>(null);
+  const familyRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const monthRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const dayRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const yearRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const phoneRef = useRef<ComponentRef<typeof TextInput>>(null);
 
   return (
     <View style={styles.stack}>

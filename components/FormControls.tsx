@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { forwardRef, useState } from 'react';
+import { forwardRef, useState, type ComponentRef } from 'react';
 import { Platform, Pressable, StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
 
 import { colors, radius, spacing, touchTarget, type } from '../theme';
@@ -10,7 +10,7 @@ interface FieldProps extends TextInputProps {
   error?: string | null;
 }
 
-export const TextField = forwardRef<TextInput, FieldProps>(function TextField({ label, hint, error, style, ...input }, ref) {
+export const TextField = forwardRef<ComponentRef<typeof TextInput>, FieldProps>(function TextField({ label, hint, error, style, ...input }, ref) {
   const [focused, setFocused] = useState(false);
   return (
     <View style={styles.field}>
