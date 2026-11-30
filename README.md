@@ -47,7 +47,7 @@ The workflows come from volunteer CTO work at Health and Hope Clinic in Pensacol
 ```bash
 npm install
 npx expo start --web     # web preview
-npx expo start           # Expo Go on a device or simulator (SDK 56 client required)
+npx expo start           # Expo Go on a device or simulator (the store Expo Go runs SDK 58)
 npx tsc --noEmit         # type check
 ```
 
@@ -99,22 +99,20 @@ There are no image files on `main`: the app uses vector icons, and the Expo temp
 
 ## Verification log
 
-Checked on 2026-09-15.
-
-**Expo SDK and Snack**
+**Expo SDK and Snack** (re-checked 2026-11-30; earlier check 2026-09-15)
 
 | Check | Result |
 | --- | --- |
-| Latest Expo SDK (`exp.host/--/api/v2/versions`) | SDK 57.0.0 (React Native 0.86.3), released 2026-06-30 |
-| Snack SDK support (snack.expo.dev bundle and `expo/snack` source) | SDKs 50 to 56. SDK 56 is present but hidden from the picker and pinned to `56.0.0-preview.7`. SDK 57 is an open pull request (expo/snack#691). Default SDK is 54. |
-| Snack Git import | Infers the SDK from the `expo` version in `package.json` and reads only `dependencies`. Every non-code file is uploaded as an asset, and on 2026-09-15 that upload fails for all repositories (reproduced with Snack's own example repository), so `main` carries no image files. |
-| Expo Go in the App Store and Play Store | 57.0.9, which runs SDK 57 projects only |
-| Snack's hosted iOS and Android previews | Failing for every Snack, including the blank template on SDK 55 and 56 (iOS: "Tried to register two views with the same name RNSScreen"; Android: "Something went wrong" on SDK 56, and an SDK 56 Expo Go that rejects SDK 55). Not caused by this app. The Web preview works. |
+| Latest Expo SDK (`exp.host/--/api/v2/versions`) | SDK 58.0.0 (`expo` ~58.1.0), released 2026-10-15, with Expo Go clients 58.0.7 (iOS) and 58.0.6 (Android). SDK 57 remains listed and not deprecated. |
+| Snack SDK support (snack.expo.dev picker) | SDKs 50 to 58 are all selectable. A fresh Snack defaults to 56. |
+| Snack Git import | Infers the SDK from the `expo` version in `package.json` and reads only `dependencies`. Every non-code file is uploaded as an asset, and on 2026-09-15 that upload failed for all repositories (reproduced with Snack's own example repository), so `main` carries no image files. Not re-checked on 2026-11-30. |
+| Expo Go in the App Store and Play Store | 58.x per the versions registry, which runs SDK 58 projects only. Since Expo Go 57 (2026-09-03 changelog), running projects requires signing in to an Expo account. |
+| Snack's hosted iOS and Android previews | On 2026-09-15 they failed for every Snack, including the blank template (details in SNACK.md). Not re-checked on 2026-11-30. |
 
-**Decision: built on SDK 56**, per the fallback rule. The Snack web preview works on SDK 56 today. Phones need an SDK 56 Expo Go client until Snack supports 57 (details in SNACK.md). When Snack ships SDK 57:
+**Decision: built on SDK 58** (upgraded from 56 on 2026-11-30, once Snack's picker listed SDK 57 and 58). The store Expo Go now opens the Snack and the local dev server directly. The upgrade was `npx expo install expo@^58.0.0` then `npx expo install --fix`, plus ref-type fixes for React Native 0.88, where `TextInput` and `ScrollView` are function components, so instance refs are typed `ComponentRef<typeof TextInput>` rather than the component type. For the next SDK:
 
 ```bash
-npx expo install expo@~57.0.0 --fix
+npx expo install expo@~<version> --fix
 npx tsc --noEmit
 ```
 
@@ -130,9 +128,9 @@ Then update the SDK line in `CLAUDE.md` and this section, and re-run the SNACK.m
 | Preflight `OPTIONS` | 403, so requests must stay CORS-simple | not needed |
 | Patient-scoped searches used by the app | all 200 | not exercised (fallback only) |
 
-SMART is the primary source. HAPI was the brief's second fallback, but it was removed on 2026-09-15 (see Decisions).
+SMART is the primary source. HAPI was the brief's second fallback, but it was removed on 2026-09-15 (see Decisions). The FHIR sandbox table was checked on 2026-09-15.
 
-**Dependencies** (all installed with `npx expo install` for SDK 56)
+**Dependencies** (all installed with `npx expo install` for SDK 58)
 
 | Package | Why | Snack handling |
 | --- | --- | --- |
@@ -142,7 +140,7 @@ SMART is the primary source. HAPI was the brief's second fallback, but it was re
 | `react-native-svg` | sparklines and signature pad | built by Snack's package service; native code included in Expo Go |
 | `expo-clipboard`, `expo-status-bar` | Copy JSON, status bar | Expo modules included in Expo Go |
 
-One substitution: the published `@react-navigation/bottom-tabs`, `stack`, and `native-stack` packages were replaced by a small tab navigator and stack navigator in `navigation/navigators.tsx`, built on `@react-navigation/native`'s own `TabRouter`, `StackRouter`, and `useNavigationBuilder`. Snack's package service fails to build `react-native-screens` 4.19 through 4.26 (a codegen error in its native component specs). `native-stack` requires it outright, and `bottom-tabs` and `stack` declare it as a peer dependency, which puts a red "requires peer-dependency" bar with an "Add dependency" button on every Snack load; selecting it breaks the Snack. The in-house navigators keep React Navigation's state, actions, nested navigation, and Android back handling, and every remaining dependency was confirmed to build on Snack for SDK 56. `expo-router` was not used, as required. No FHIR typings package was added; the hand-written types cover the seven resources used.
+One substitution: the published `@react-navigation/bottom-tabs`, `stack`, and `native-stack` packages were replaced by a small tab navigator and stack navigator in `navigation/navigators.tsx`, built on `@react-navigation/native`'s own `TabRouter`, `StackRouter`, and `useNavigationBuilder`. Snack's package service fails to build `react-native-screens` 4.19 through 4.26 (a codegen error in its native component specs). `native-stack` requires it outright, and `bottom-tabs` and `stack` declare it as a peer dependency, which puts a red "requires peer-dependency" bar with an "Add dependency" button on every Snack load; selecting it breaks the Snack. The in-house navigators keep React Navigation's state, actions, nested navigation, and Android back handling, and every remaining dependency was confirmed to build on Snack for SDK 56, with `@react-navigation/native` 7.4.1 re-confirmed for SDK 58 on 2026-11-30. `expo-router` was not used, as required. No FHIR typings package was added; the hand-written types cover the seven resources used.
 
 **Quality checks**
 
@@ -162,7 +160,7 @@ Native-only behavior (gestures, keyboard, Dynamic Type, safe areas) is covered b
 
 Choices made during the build, noted here as the brief asked.
 
-- **SDK 56** instead of 57, because Snack does not support 57 yet (see the verification log). A short-lived move to SDK 55, made to fix Snack's iOS and Android previews, was reverted once the blank-template check showed those previews fail on every SDK.
+- **SDK 56** instead of 57 at the initial build, because Snack did not support 57 yet (see the verification log). A short-lived move to SDK 55, made to fix Snack's iOS and Android previews, was reverted once the blank-template check showed those previews fail on every SDK. Upgraded to **SDK 58** on 2026-11-30, once Snack's picker listed it, so the store Expo Go opens the project again.
 - **No HAPI fallback.** The brief called for SMART, then the HAPI public server, then sample data. During a SMART outage on 2026-09-15 the app fell back to HAPI as designed and showed unnamed patients, patients with no identifiers, and placeholder names, because HAPI's public server holds uploads from anyone. SMART now falls back directly to the bundled sample data, which is clean and clearly labeled.
 - **Default role is Nurse**, which sees the full chart, so a first look shows the most. Role changes apply everywhere immediately.
 - **Locked tabs stay visible** with a lock icon and a one-line reason instead of disappearing, so "minimum necessary" is visible rather than implied.

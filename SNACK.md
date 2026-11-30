@@ -7,7 +7,7 @@
 3. In the left sidebar, open the **...** menu next to the file list and choose **Import git repository**.
 4. Paste `https://github.com/aisoftware/free-clinic` as the repository URL. Select **Show advanced options**, leave **Folder path** empty, and set **Branch name** to `main`.
 5. Select **Import repository** and wait for the redirect to the new Snack.
-6. Confirm the SDK version selector at the bottom of the editor shows **56.0.0**. Snack reads it from `expo` in `package.json`. SDK 56 is hidden from Snack's picker while its support is in preview, so if a different SDK is selected, open the Snack URL with `?sdkVersion=56.0.0` appended and save again.
+6. Confirm the SDK version selector at the bottom of the editor shows **58.0.0**. Snack reads it from `expo` in `package.json`. SDK 58 is listed in Snack's picker (checked 2026-11-30), so no override is needed; if a different SDK is shown, select 58.0.0 and save. (While an SDK is in preview, Snack can hide it from the picker; then open the Snack URL with `?sdkVersion=<version>` appended and save again.)
 7. Confirm the **Web** preview loads the Today screen and that the Patients tab lists patients without the "Sandbox unavailable" banner.
 8. Open the project settings (the Snack name at the top of the editor) and set the title and description below. Save.
 9. Copy the Snack URL into the README (top of the file) and into the LinkedIn first comment.
@@ -29,7 +29,7 @@ So `main` has no PNG, SVG, font, or other binary files: the Expo template icons 
 Snack builds each dependency that is not preloaded with its own package service. That service currently fails on `react-native-screens` 4.19 and later. The app therefore uses its own tab and stack navigators on `@react-navigation/native` and has no dependency that needs `react-native-screens`. If Snack shows "Failed to resolve dependency" after an upgrade, check the package with:
 
 ```
-https://snackager.eascdn.net/bundle/<name>@<version>?version_snackager=true&sdkVersion=56.0.0&platforms=ios,android,web
+https://snackager.eascdn.net/bundle/<name>@<version>?version_snackager=true&sdkVersion=58.0.0&platforms=ios,android,web
 ```
 
 A response with a `handle` field is built; `"pending": true` means try again in a minute; "Module build failed" means Snack cannot load that version.
@@ -59,17 +59,17 @@ The **iOS** and **Android** tabs above Snack's preview run the project on hosted
 | SDK 55 | "Tried to register two views with the same name RNSScreen" | "This Snack is incompatible with this version of Expo Go" (the emulator's Expo Go is for SDK 56) |
 | SDK 56 | "Tried to register two views with the same name RNSScreen" | "Something went wrong" |
 
-To check whether Expo has fixed it, open https://snack.expo.dev/?sdkVersion=56.0.0 and try the blank template in both tabs. Until then, use the **Web** tab, a physical device, or a local simulator (below). The Android emulator runs an SDK 56 Expo Go, which is one reason the project stays on SDK 56.
+To check whether Expo has fixed it, open https://snack.expo.dev/?sdkVersion=58.0.0 and try the blank template in both tabs. Until then, use the **Web** tab, a physical device, or a local simulator (below).
 
 ### Physical devices and local simulators
 
-The App Store and Play Store versions of Expo Go are 57.0.9 and run SDK 57 projects only. This Snack is SDK 56 because Snack does not support SDK 57 yet, so the store app will refuse to open it. Options until Snack ships SDK 57:
+The project is on SDK 58, the same SDK the App Store and Play Store versions of Expo Go run (58.x as of 2026-11-30), so the store app opens it directly:
 
-- **Android:** install the SDK 56 Expo Go client (`Expo-Go-56.0.4.apk` from https://github.com/expo/expo-go-releases/releases/tag/Expo-Go-56.0.4), then scan the Snack QR code.
-- **iOS device:** Expo Go for older SDKs is not distributed through the App Store. Check whether your EAS CLI can build an SDK 56 client with `eas go` (Apple Developer account and TestFlight required). If it cannot, run the checklist on the iOS Simulator (`npx expo start`, then press `i`, which installs the matching Expo Go), and note simulator results as such.
+- **Any phone:** install or update Expo Go from the store and sign in with an Expo account (required for running projects since Expo Go 57), then scan the QR code from the Snack editor or from `npx expo start`.
+- **Local simulators:** `npx expo start`, then press `i` or `a`; the matching Expo Go installs automatically.
 - **Any phone browser:** the Snack web preview runs in mobile Safari and Chrome. It covers layout and data, not native gestures or keyboard behavior.
 
-When Snack supports SDK 57, upgrade with the steps in the README and use the store Expo Go.
+If the store Expo Go moves to a newer SDK before this project does, it will refuse to open the Snack (which it names by its git identity, `@git/github.com/aisoftware/free-clinic`) with an incompatible-SDK error. Upgrade with the steps in the README.
 
 ## Device checklist
 
